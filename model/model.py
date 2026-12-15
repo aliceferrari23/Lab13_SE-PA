@@ -1,4 +1,5 @@
 import networkx as nx
+from networkx.classes import neighbors
 
 from database.DAO import DAO
 
@@ -26,7 +27,7 @@ class Model:
 
         if self._grafo is not None:
             return self._grafo
-a
+
         grafo = nx.Graph()
         grafo.add_nodes_from(self._lista_geni)
 
@@ -50,4 +51,20 @@ a
         :return: una tupla (cammino, costo), dove cammino è una lista di Gene.
                  Se non si può percorrere alcun arco, ([gene_sorgente], 0).
         """
-        # TODO
+        self._cammino_migliore = [gene_sorgente]
+        self._costo_migliore = 0
+        self.ricorsione([gene_sorgente], self._costo_migliore, soglia)
+        return  self._cammino_migliore, self._costo_migliore
+
+
+    def ricorsione(self, gene, costo, soglia):
+        if costo > self._costo_migliore:
+            self._costo_migliore = costo
+            self._cammino_migliore = list(gene)
+        ultimo = gene[-1]
+        for n in self._grafo.neighbors(ultimo):
+            peso =  self._grafo[ultimo][n]["correlazione"]
+            if peso > soglia and n not in gene:
+                gene.append(n)
+                self.ricorsione(gene, costo+peso, soglia)
+                gene.pop()
