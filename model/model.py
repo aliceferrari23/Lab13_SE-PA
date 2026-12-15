@@ -26,7 +26,7 @@ class Model:
 
         if self._grafo is not None:
             return self._grafo
-
+a
         grafo = nx.Graph()
         grafo.add_nodes_from(self._lista_geni)
 
